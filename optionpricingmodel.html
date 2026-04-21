@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dade's Options Pricing Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f6efdf;
+    --surface: rgba(255, 250, 240, 0.92);
+    --surface-strong: #173328;
+    --surface-soft: #e7dbc2;
+    --text: #173126;
+    --muted: #5a655c;
+    --line: rgba(23, 49, 38, 0.14);
+    --accent: #2f5b43;
+    --accent-deep: #1e3f30;
+    --success: #2b6a49;
+    --danger: #a34735;
+    --shadow: 0 18px 40px rgba(20, 34, 27, 0.10);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --max-width: 1180px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Manrope", sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(47, 91, 67, 0.15), transparent 30%),
+      linear-gradient(180deg, #fff9ef 0%, var(--bg) 100%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    margin: 0;
+    font-family: "Libre Baskerville", serif;
+    line-height: 1.15;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page-shell {
+    width: min(var(--max-width), calc(100% - 2rem));
+    margin: 0 auto;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(16px);
+    background: rgba(255, 249, 239, 0.88);
+    border-bottom: 1px solid rgba(23, 49, 38, 0.10);
+  }
+
+  .topbar-inner {
+    width: min(var(--max-width), calc(100% - 2rem));
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .brand-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), #4d7d61);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .nav-pill {
+    padding: 0.72rem 1rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .hero {
+    padding: 3.6rem 0 2rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  .hero-copy {
+    padding: 2.4rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(47, 91, 67, 0.12);
+    color: var(--accent-deep);
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero-copy h1 {
+    margin-top: 1rem;
+    font-size: clamp(2.3rem, 4.5vw, 4.2rem);
+    max-width: 10ch;
+  }
+
+  .hero-copy p {
+    margin: 1rem 0 0;
+    max-width: 58ch;
+    color: var(--muted);
+  }
+
+  .hero-panel {
+    padding: 1.5rem;
+    background: linear-gradient(180deg, #18362a 0%, #244a39 100%);
+    color: #f5efe2;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-panel::after {
+    content: "";
+    position: absolute;
+    inset: auto -3rem -3rem auto;
+    width: 11rem;
+    height: 11rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(103, 151, 122, 0.35), transparent 65%);
+  }
+
+  .panel-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(245, 239, 226, 0.75);
+  }
+
+  .panel-title {
+    margin-top: 0.5rem;
+    font-size: 1.85rem;
+    color: #f7f3ea;
+  }
+
+  .panel-copy {
+    margin-top: 0.9rem;
+    color: rgba(245, 239, 226, 0.8);
+  }
+
+  .snapshot-grid {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+  }
+
+  .snapshot-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .snapshot-row:last-child {
+    border-bottom: 0;
+  }
+
+  .snapshot-label {
+    font-weight: 700;
+  }
+
+  .snapshot-meta {
+    color: rgba(245, 239, 226, 0.74);
+    font-size: 0.92rem;
+  }
+
+  .snapshot-value {
+    font-weight: 800;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .card {
+    overflow: hidden;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    margin-bottom: 1.2rem;
+  }
+
+  .field {
+    margin-bottom: 1.1rem;
+  }
+
+  .field:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hint {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    border-radius: 14px;
+    border: 1px solid rgba(23, 49, 38, 0.12);
+    background: rgba(255,255,255,0.72);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 91, 67, 0.12);
+  }
+
+  .toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .toggle-group button,
+  .calc-btn {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .toggle-group button {
+    padding: 0.85rem 1rem;
+    background: rgba(255,255,255,0.7);
+    color: var(--muted);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .toggle-group button.active.call {
+    background: rgba(43, 106, 73, 0.12);
+    border-color: rgba(43, 106, 73, 0.35);
+    color: var(--success);
+  }
+
+  .toggle-group button.active.put {
+    background: rgba(163, 71, 53, 0.12);
+    border-color: rgba(163, 71, 53, 0.3);
+    color: var(--danger);
+  }
+
+  .toggle-group button:hover,
+  .calc-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .divider {
+    height: 1px;
+    margin: 1.2rem 0;
+    background: linear-gradient(90deg, transparent, rgba(23, 49, 38, 0.18), transparent);
+  }
+
+  .badge-label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .moneyness-badge {
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .badge-itm {
+    color: var(--success);
+    border-color: rgba(43, 106, 73, 0.4);
+    background: rgba(43, 106, 73, 0.1);
+  }
+
+  .badge-atm {
+    color: var(--accent-deep);
+    border-color: rgba(47, 91, 67, 0.25);
+    background: rgba(47, 91, 67, 0.08);
+  }
+
+  .badge-otm {
+    color: var(--danger);
+    border-color: rgba(163, 71, 53, 0.3);
+    background: rgba(163, 71, 53, 0.08);
+  }
+
+  .calc-btn {
+    width: 100%;
+    margin-top: 1.2rem;
+    padding: 0.95rem 1.2rem;
+    background: linear-gradient(135deg, var(--surface-strong), #244a39);
+    color: #f7f3ea;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    box-shadow: 0 14px 28px rgba(16, 35, 28, 0.18);
+  }
+
+  .results-card {
+    grid-column: 1 / -1;
+  }
+
+  .results-grid,
+  .greeks-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .results-grid {
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  }
+
+  .result-cell,
+  .greek-cell {
+    padding: 1.2rem;
+    border-radius: var(--radius-md);
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(23, 49, 38, 0.08);
+  }
+
+  .result-label,
+  .greek-name,
+  .greeks-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .result-value {
+    margin-top: 0.45rem;
+    font-size: 1.45rem;
+    font-weight: 800;
+  }
+
+  .call-price {
+    color: var(--success);
+  }
+
+  .put-price {
+    color: var(--danger);
+  }
+
+  .greek,
+  .greek-symbol {
+    color: var(--accent-deep);
+  }
+
+  .result-desc {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .greeks-section {
+    margin-top: 1.3rem;
+  }
+
+  .greeks-title {
+    margin-bottom: 1rem;
+  }
+
+  .greeks-grid {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+
+  .greek-cell {
+    text-align: center;
+  }
+
+  .greek-symbol {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .greek-val {
+    display: block;
+    margin-top: 0.35rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .placeholder {
+    color: rgba(90, 101, 92, 0.5);
+  }
+
+  .footer {
+    margin-top: 1rem;
+    padding: 1rem 0 2rem;
+    color: var(--muted);
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .topbar-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .hero {
+      padding-top: 2.4rem;
+    }
+
+    .hero-copy,
+    .card-body,
+    .hero-panel {
+      padding: 1.4rem;
+    }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="optionpricingmodel.html">
+      <span class="brand-mark">OP</span>
+      <span>Dade's Options Model</span>
+    </a>
+    <nav class="nav-links" aria-label="Page navigation">
+      <a class="nav-pill" href="scratch.html">Back to Scratch</a>
+      <a class="nav-pill" href="index.html">Back to Home</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-shell">
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Options Analytics</span>
+        <h1>Dade's Options Pricing Model</h1>
+        <p>
+          This calculator applies the Black-Scholes-Merton framework to estimate European option values using live inputs for price, time, volatility, rates, and dividends.
+        </p>
+        <p>
+          It is designed to show both theoretical option premiums and the Greeks that traders use to understand sensitivity to changing market conditions.
+        </p>
+      </div>
+      <aside class="hero-panel" aria-label="Model overview">
+        <div class="panel-label">Model Overview</div>
+        <h2 class="panel-title">Black-Scholes Snapshot</h2>
+        <p class="panel-copy">The model combines volatility, time to expiration, interest rates, dividends, and moneyness to estimate fair value and risk exposure.</p>
+        <div class="snapshot-grid">
+          <div class="snapshot-row">
+            <div>
+              <div class="snapshot-label">Valuation</div>
+              <div class="snapshot-meta">Call and put premiums</div>
+            </div>
+            <div class="snapshot-value">Live</div>
+          </div>
+          <div class="snapshot-row">
+            <div>
+              <div class="snapshot-label">Risk Metrics</div>
+              <div class="snapshot-meta">Delta, Gamma, Theta, Vega, Rho</div>
+            </div>
+            <div class="snapshot-value">5 Greeks</div>
+          </div>
+          <div class="snapshot-row">
+            <div>
+              <div class="snapshot-label">Contract Style</div>
+              <div class="snapshot-meta">European pricing assumptions</div>
+            </div>
+            <div class="snapshot-value">BSM</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <article class="card">
+      <div class="card-body">
+        <div class="card-title">Contract Parameters</div>
+
+        <div class="toggle-group">
+          <button class="active call" id="btn-call" onclick="setType('call')">Call</button>
+          <button class="put" id="btn-put" onclick="setType('put')">Put</button>
+        </div>
+
+        <div class="field">
+          <label for="S">Underlying Price <span class="hint">S0</span></label>
+          <input type="number" id="S" placeholder="e.g. 450.00" step="0.01" value="450" />
+        </div>
+        <div class="field">
+          <label for="K">Exercise / Strike Price <span class="hint">K</span></label>
+          <input type="number" id="K" placeholder="e.g. 455.00" step="0.01" value="455" />
+        </div>
+        <div class="field">
+          <label for="T">Days to Maturity <span class="hint">T</span></label>
+          <input type="number" id="T" placeholder="e.g. 30" step="1" value="30" />
+        </div>
+        <div class="field">
+          <label for="sigma">Implied Volatility <span class="hint">sigma %</span></label>
+          <input type="number" id="sigma" placeholder="e.g. 22.5" step="0.1" value="22.5" />
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-body">
+        <div class="card-title">Market Conditions</div>
+
+        <div class="field">
+          <label for="r">Risk-Free Rate <span class="hint">r %</span></label>
+          <input type="number" id="r" placeholder="e.g. 5.25" step="0.01" value="5.25" />
+        </div>
+        <div class="field">
+          <label for="q">Dividend Yield <span class="hint">q %</span></label>
+          <input type="number" id="q" placeholder="e.g. 1.30" step="0.01" value="1.30" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div id="moneyness-row">
+          <div class="badge-label">Moneyness</div>
+          <span class="moneyness-badge badge-atm" id="moneyness-badge">-- / --</span>
+        </div>
+
+        <button class="calc-btn" onclick="calculate()">Price Contract</button>
+      </div>
+    </article>
+
+    <article class="card results-card">
+      <div class="card-body">
+        <div class="card-title">Pricing Output</div>
+
+        <div class="results-grid">
+          <div class="result-cell">
+            <div class="result-label">Call Premium</div>
+            <div class="result-value call-price" id="out-call">--</div>
+            <div class="result-desc">BSM theoretical value</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">Put Premium</div>
+            <div class="result-value put-price" id="out-put">--</div>
+            <div class="result-desc">BSM theoretical value</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">d1</div>
+            <div class="result-value greek" id="out-d1">--</div>
+            <div class="result-desc">Standardized distance from strike</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">d2</div>
+            <div class="result-value greek" id="out-d2">--</div>
+            <div class="result-desc">d1 adjusted by volatility</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">N(d1)</div>
+            <div class="result-value greek" id="out-nd1">--</div>
+            <div class="result-desc">Probability input for delta</div>
+          </div>
+          <div class="result-cell">
+            <div class="result-label">N(d2)</div>
+            <div class="result-value greek" id="out-nd2">--</div>
+            <div class="result-desc">Risk-neutral probability measure</div>
+          </div>
+        </div>
+
+        <div class="greeks-section">
+          <div class="greeks-title">Option Greeks</div>
+          <div class="greeks-grid">
+            <div class="greek-cell">
+              <span class="greek-symbol">Delta</span>
+              <span class="greek-name">Direction</span>
+              <span class="greek-val placeholder" id="g-delta">--</span>
+            </div>
+            <div class="greek-cell">
+              <span class="greek-symbol">Gamma</span>
+              <span class="greek-name">Convexity</span>
+              <span class="greek-val placeholder" id="g-gamma">--</span>
+            </div>
+            <div class="greek-cell">
+              <span class="greek-symbol">Theta</span>
+              <span class="greek-name">Time Decay</span>
+              <span class="greek-val placeholder" id="g-theta">--</span>
+            </div>
+            <div class="greek-cell">
+              <span class="greek-symbol">Vega</span>
+              <span class="greek-name">Volatility</span>
+              <span class="greek-val placeholder" id="g-vega">--</span>
+            </div>
+            <div class="greek-cell">
+              <span class="greek-symbol">Rho</span>
+              <span class="greek-name">Rates</span>
+              <span class="greek-val placeholder" id="g-rho">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="page-shell">Black-Scholes-Merton pricing model for educational exploration of option valuation and risk sensitivities.</div>
+</footer>
+
+<script>
+  let optionType = "call";
+
+  function setType(t) {
+    optionType = t;
+    document.getElementById("btn-call").className = t === "call" ? "active call" : "call";
+    document.getElementById("btn-put").className = t === "put" ? "active put" : "put";
+    updateMoneyness();
+    calculate();
+  }
+
+  function erf(x) {
+    const sign = x >= 0 ? 1 : -1;
+    x = Math.abs(x);
+    const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741,
+      a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    const t = 1 / (1 + p * x);
+    const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+
+  function N(x) {
+    return 0.5 * (1 + erf(x / Math.SQRT2));
+  }
+
+  function n(x) {
+    return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+  }
+
+  function bsm(S, K, T_years, sigma, r, q) {
+    const sqrtT = Math.sqrt(T_years);
+    const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T_years) / (sigma * sqrtT);
+    const d2 = d1 - sigma * sqrtT;
+
+    const call = S * Math.exp(-q * T_years) * N(d1) - K * Math.exp(-r * T_years) * N(d2);
+    const put = K * Math.exp(-r * T_years) * N(-d2) - S * Math.exp(-q * T_years) * N(-d1);
+
+    const delta_call = Math.exp(-q * T_years) * N(d1);
+    const delta_put = Math.exp(-q * T_years) * (N(d1) - 1);
+    const gamma = Math.exp(-q * T_years) * n(d1) / (S * sigma * sqrtT);
+    const vega = S * Math.exp(-q * T_years) * n(d1) * sqrtT / 100;
+    const theta_call = (-(S * Math.exp(-q * T_years) * n(d1) * sigma / (2 * sqrtT))
+      - r * K * Math.exp(-r * T_years) * N(d2)
+      + q * S * Math.exp(-q * T_years) * N(d1)) / 365;
+    const theta_put = (-(S * Math.exp(-q * T_years) * n(d1) * sigma / (2 * sqrtT))
+      + r * K * Math.exp(-r * T_years) * N(-d2)
+      - q * S * Math.exp(-q * T_years) * N(-d1)) / 365;
+    const rho_call = K * T_years * Math.exp(-r * T_years) * N(d2) / 100;
+    const rho_put = -K * T_years * Math.exp(-r * T_years) * N(-d2) / 100;
+
+    return {
+      call, put, d1, d2,
+      nd1: N(d1), nd2: N(d2),
+      delta_call, delta_put, gamma,
+      vega, theta_call, theta_put,
+      rho_call, rho_put
+    };
+  }
+
+  function updateMoneyness() {
+    const S = parseFloat(document.getElementById("S").value);
+    const K = parseFloat(document.getElementById("K").value);
+    const badge = document.getElementById("moneyness-badge");
+
+    if (!S || !K) {
+      badge.textContent = "-- / --";
+      badge.className = "moneyness-badge badge-atm";
+      return;
+    }
+
+    const ratio = S / K;
+    let label;
+    let cls;
+
+    if (Math.abs(ratio - 1) < 0.005) {
+      label = "At the Money";
+      cls = "badge-atm";
+    } else if ((optionType === "call" && S > K) || (optionType === "put" && S < K)) {
+      label = "In the Money";
+      cls = "badge-itm";
+    } else {
+      label = "Out of the Money";
+      cls = "badge-otm";
+    }
+
+    badge.textContent = label + " (" + ratio.toFixed(4) + ")";
+    badge.className = "moneyness-badge " + cls;
+  }
+
+  ["S", "K", "T", "sigma", "r", "q"].forEach(function(id) {
+    document.getElementById(id).addEventListener("input", function() {
+      updateMoneyness();
+      calculate();
+    });
+  });
+
+  function calculate() {
+    const S = parseFloat(document.getElementById("S").value);
+    const K = parseFloat(document.getElementById("K").value);
+    const days = parseFloat(document.getElementById("T").value);
+    const sigma = parseFloat(document.getElementById("sigma").value) / 100;
+    const r = parseFloat(document.getElementById("r").value) / 100;
+    const q = parseFloat(document.getElementById("q").value) / 100;
+
+    if ([S, K, days, sigma, r, q].some(isNaN) || S <= 0 || K <= 0 || days <= 0 || sigma <= 0) {
+      return;
+    }
+
+    const T = days / 365;
+    const res = bsm(S, K, T, sigma, r, q);
+    const isCall = optionType === "call";
+
+    setValue("out-call", money(res.call), "result-value call-price");
+    setValue("out-put", money(res.put), "result-value put-price");
+    setValue("out-d1", signed(res.d1), "result-value greek");
+    setValue("out-d2", signed(res.d2), "result-value greek");
+    setValue("out-nd1", fixed4(res.nd1), "result-value greek");
+    setValue("out-nd2", fixed4(res.nd2), "result-value greek");
+
+    setGreek("g-delta", signed(isCall ? res.delta_call : res.delta_put));
+    setGreek("g-gamma", fixed4(res.gamma));
+    setGreek("g-theta", signed(isCall ? res.theta_call : res.theta_put));
+    setGreek("g-vega", signed(res.vega));
+    setGreek("g-rho", signed(isCall ? res.rho_call : res.rho_put));
+  }
+
+  function money(value) {
+    return "$" + Math.abs(value).toFixed(4);
+  }
+
+  function fixed4(value) {
+    return value.toFixed(4);
+  }
+
+  function signed(value) {
+    return (value >= 0 ? "+" : "") + value.toFixed(4);
+  }
+
+  function setValue(id, value, className) {
+    const el = document.getElementById(id);
+    el.textContent = value;
+    el.className = className;
+  }
+
+  function setGreek(id, value) {
+    const el = document.getElementById(id);
+    el.textContent = value;
+    el.className = "greek-val";
+  }
+
+  window.addEventListener("load", function() {
+    updateMoneyness();
+    calculate();
+  });
+</script>
+</body>
+</html>

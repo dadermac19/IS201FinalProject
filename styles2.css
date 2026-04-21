@@ -1,0 +1,661 @@
+:root {
+    --bg: #f6efdf;
+    --surface: #fffaf0;
+    --surface-strong: #173328;
+    --surface-soft: #e7dbc2;
+    --text: #173126;
+    --muted: #5a655c;
+    --line: rgba(23, 49, 38, 0.14);
+    --accent: #2f5b43;
+    --accent-deep: #1e3f30;
+    --success: #2b6a49;
+    --shadow: 0 18px 40px rgba(20, 34, 27, 0.10);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --max-width: 1180px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: "Manrope", sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(47, 91, 67, 0.14), transparent 30%),
+        linear-gradient(180deg, #fff9ef 0%, var(--bg) 100%);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+    border-radius: var(--radius-md);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.page-shell {
+    width: min(var(--max-width), calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(16px);
+    background: rgba(255, 249, 239, 0.88);
+    border-bottom: 1px solid rgba(23, 49, 38, 0.10);
+}
+
+.topbar-inner {
+    width: min(var(--max-width), calc(100% - 2rem));
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.brand-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--accent), #4d7d61);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+    color: var(--text);
+}
+
+.home-link {
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.hero {
+    padding: 4.5rem 0 2.5rem;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 2rem;
+    align-items: stretch;
+}
+
+.hero-copy,
+.hero-panel {
+    background: rgba(255, 250, 240, 0.86);
+    border: 1px solid rgba(23, 49, 38, 0.09);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.hero-copy {
+    padding: 3rem;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(47, 91, 67, 0.12);
+    color: var(--accent-deep);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Libre Baskerville", serif;
+    line-height: 1.15;
+    margin: 0;
+}
+
+h1 {
+    margin-top: 1.2rem;
+    font-size: clamp(2.5rem, 5vw, 4.9rem);
+    max-width: 11ch;
+}
+
+.hero-copy p {
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: 1.03rem;
+    margin: 1.4rem 0 0;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.85rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 800;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.button:hover,
+.button:focus-visible {
+    transform: translateY(-1px);
+}
+
+.button-primary {
+    background: var(--surface-strong);
+    color: #f7f3ea;
+    box-shadow: 0 14px 28px rgba(16, 35, 28, 0.18);
+}
+
+.button-secondary {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2.2rem;
+}
+
+.stat-card {
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(231, 219, 194, 0.78));
+    border: 1px solid rgba(23, 49, 38, 0.08);
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.2rem;
+}
+
+.stat-card span {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.hero-panel {
+    padding: 1.5rem;
+    background: linear-gradient(180deg, #18362a 0%, #244a39 100%);
+    color: #f5efe2;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-panel::after {
+    content: "";
+    position: absolute;
+    inset: auto -4rem -4rem auto;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(103, 151, 122, 0.35), transparent 65%);
+}
+
+.panel-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(245, 239, 226, 0.72);
+}
+
+.panel-title {
+    margin-top: 0.5rem;
+    font-size: 2rem;
+    color: #f7f3ea;
+}
+
+.panel-copy {
+    margin: 1rem 0 0;
+    color: rgba(245, 239, 226, 0.76);
+}
+
+.ticker-card {
+    margin-top: 1rem;
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.ticker-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.ticker-row:last-child {
+    border-bottom: 0;
+}
+
+.ticker-name {
+    font-weight: 700;
+}
+
+.ticker-meta {
+    color: rgba(245, 239, 226, 0.72);
+    font-size: 0.92rem;
+}
+
+.ticker-change {
+    text-align: right;
+    font-weight: 800;
+}
+
+.positive {
+    color: #8ee2b2;
+}
+
+.negative {
+    color: #ffb4a8;
+}
+
+section {
+    padding: 1.25rem 0 2rem;
+    scroll-margin-top: 6rem;
+}
+
+.section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1.3rem;
+}
+
+.section-copy {
+    max-width: 58ch;
+}
+
+.section-title {
+    margin-top: 0.8rem;
+    font-size: clamp(1.85rem, 3vw, 2.8rem);
+    white-space: nowrap;
+}
+
+.section-head p {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--muted);
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.card-body {
+    padding: 1.6rem;
+}
+
+.card h3 {
+    margin-bottom: 0.8rem;
+    font-size: 1.35rem;
+}
+
+.card p,
+.card li {
+    color: var(--muted);
+}
+
+.media-placeholder {
+    min-height: 260px;
+    background: url('https://media.istockphoto.com/id/1497253868/photo/the-new-york-stock-exchange-on-the-wall-street-sign.jpg?s=612x612&w=0&k=20&c=B0-1n8NV_2CQVBSAC2L-1BGWI56rh5EosQqC-KD9X98=') center/cover;
+}
+
+.bullet-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.bullet-list li {
+    padding-left: 1.1rem;
+    position: relative;
+}
+
+.bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.nested-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+}
+
+.nested-list > li + li {
+    margin-top: 1rem;
+}
+
+.nested-list ul {
+    list-style: circle;
+    margin: 0.55rem 0 0;
+    padding-left: 1.4rem;
+}
+
+.nested-list ul li + li {
+    margin-top: 0.35rem;
+}
+
+.timeline {
+    display: grid;
+    gap: 1rem;
+}
+
+.timeline-item {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.timeline-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.timeline-year {
+    font-weight: 800;
+    color: var(--accent-deep);
+}
+
+.market-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.96rem;
+}
+
+.market-table th,
+.market-table td {
+    padding: 0.9rem 0.85rem;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+.market-table th {
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.market-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.feature-band {
+    margin: 1rem 0 0.5rem;
+    padding: 1.8rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #173328, #2b5640);
+    color: #f7f3ea;
+    box-shadow: var(--shadow);
+}
+
+.feature-band-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.feature-eyebrow {
+    background: rgba(255,255,255,0.1);
+    color: #f7f3ea;
+}
+
+.feature-title {
+    margin-top: 0.8rem;
+    font-size: 2rem;
+    color: #f7f3ea;
+}
+
+.feature-copy {
+    margin: 1rem 0 0;
+    color: rgba(247, 243, 234, 0.82);
+}
+
+.quote {
+    padding: 1.4rem;
+    border-radius: var(--radius-md);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.quote p {
+    margin: 0;
+    color: rgba(247, 243, 234, 0.88);
+}
+
+.stack-card {
+    margin-top: 1.25rem;
+}
+
+.viz-card {
+    margin-top: 1.25rem;
+}
+
+.tableau-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.tableauPlaceholder {
+    width: 100%;
+}
+
+.tableauPlaceholder object {
+    display: block;
+    margin: 0 auto;
+}
+
+.video-card {
+    grid-column: 1 / -1;
+    width: min(100%, 900px);
+    margin: 0 auto;
+}
+
+.video-frame {
+    display: block;
+    width: min(100%, 760px);
+    min-height: 320px;
+    margin: 1rem auto 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.2rem;
+}
+
+.gallery-card {
+    min-height: 260px;
+    aspect-ratio: 4 / 3;
+    padding: 1.3rem;
+    display: flex;
+    align-items: end;
+    border-radius: var(--radius-lg);
+    color: #f8f4ea;
+    background: linear-gradient(180deg, rgba(8, 16, 13, 0.18), rgba(8, 16, 13, 0.72));
+    box-shadow: var(--shadow);
+}
+
+.gallery-card.one {
+    background:
+        linear-gradient(180deg, rgba(8, 16, 13, 0.18), rgba(8, 16, 13, 0.72)),
+        url('https://images.photowall.com/products/60759/new-york-skyline-5.jpg?h=699&q=85') center/cover;
+}
+
+.gallery-card.two {
+    background:
+        linear-gradient(180deg, rgba(8, 16, 13, 0.18), rgba(8, 16, 13, 0.72)),
+        url('https://media.timeout.com/images/103206847/image.jpg') center/cover;
+}
+
+.gallery-card.three {
+    background:
+        linear-gradient(180deg, rgba(8, 16, 13, 0.18), rgba(8, 16, 13, 0.72)),
+        url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFe-PMSP5nJIil1Ox1OVnVeKRLVhAiNuD4nQ&s') center/cover;
+}
+
+.footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-top: 2rem;
+    padding: 0.45rem 0;
+    background: linear-gradient(135deg, #173328, #2b5640);
+    color: #f5efe2;
+    font-size: 0.84rem;
+    border-top: 1px solid rgba(245, 239, 226, 0.12);
+}
+
+.footer-shell {
+    width: min(100%, calc(var(--max-width) - 2rem));
+}
+
+.footer p {
+    margin: 0;
+    max-width: none;
+    text-align: center;
+    white-space: nowrap;
+    color: rgba(245, 239, 226, 0.9);
+}
+
+@media (max-width: 960px) {
+    .hero-grid,
+    .content-grid,
+    .feature-band-grid,
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .topbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .hero {
+        padding-top: 2.5rem;
+    }
+
+    .hero-copy {
+        padding: 2rem 1.35rem;
+    }
+
+    .card-body,
+    .feature-band {
+        padding: 1.35rem;
+    }
+
+    .timeline-item {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+
+    .market-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .video-frame {
+        min-height: 240px;
+    }
+
+    .section-title {
+        font-size: clamp(1.5rem, 7vw, 2.1rem);
+    }
+}
